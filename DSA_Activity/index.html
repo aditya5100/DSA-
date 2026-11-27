@@ -1,0 +1,2128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Freedox (Free the Spider) 🌸 Kawaii DFS Stack Visualizer</title>
+  <style>
+    /* ==========================================================
+       KAWAII PASTEL THEME & COZY DESIGN SYSTEM
+       ========================================================== */
+    :root {
+      --mint: #B8F2E6;
+      --mint-dark: #6edbc3;
+      --baby-pink: #FFC8DD;
+      --baby-pink-dark: #f89ec0;
+      --lavender: #CDB4DB;
+      --lavender-dark: #b091c5;
+      --butter-yellow: #FDFFB6;
+      --butter-yellow-dark: #e8eb79;
+      --sky-blue: #A2D2FF;
+      --sky-blue-dark: #6eb7f7;
+      --peach: #FFD6A5;
+      --peach-dark: #fcae6c;
+
+      --choco-wall: #654321;
+      --choco-border: #8D6E63;
+      --choco-shadow: #4E342E;
+
+      --bg-cream: #FFFDF9;
+      --bg-card: rgba(255, 255, 255, 0.94);
+      --text-dark: #4A3E4D;
+      --text-muted: #7E7082;
+
+      --shadow-sm: 0 4px 12px rgba(101, 67, 33, 0.08);
+      --shadow-md: 0 8px 24px rgba(101, 67, 33, 0.12);
+      --shadow-lg: 0 16px 40px rgba(101, 67, 33, 0.18);
+
+      --font-rounded: 'Fredoka', 'Quicksand', 'Nunito', 'Comic Sans MS', 'Trebuchet MS', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, cursive, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      font-family: var(--font-rounded);
+      background: linear-gradient(135deg, #f7e8f5 0%, #eaf3fd 50%, #e1faf3 100%);
+      color: var(--text-dark);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 18px 12px 30px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Floating Pastel Background Clouds */
+    .bg-clouds {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .cloud-pill {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.58);
+      border-radius: 999px;
+      filter: blur(2px);
+      animation: floatCloud 28s infinite linear;
+    }
+    .cloud-1 { width: 140px; height: 50px; top: 7%; left: -140px; animation-duration: 36s; }
+    .cloud-2 { width: 180px; height: 60px; top: 38%; left: -180px; animation-duration: 44s; animation-delay: -16s; }
+    .cloud-3 { width: 120px; height: 44px; top: 78%; left: -120px; animation-duration: 30s; animation-delay: -8s; }
+    @keyframes floatCloud {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(calc(100vw + 320px)); }
+    }
+
+    /* Little decorative background sparkles */
+    .bg-deco-star {
+      position: absolute;
+      pointer-events: none;
+      font-size: 1.1rem;
+      opacity: 0.45;
+      animation: gentleTwinkle 3s infinite alternate ease-in-out;
+    }
+    @keyframes gentleTwinkle {
+      from { transform: scale(0.85) rotate(0deg); opacity: 0.3; }
+      to { transform: scale(1.15) rotate(15deg); opacity: 0.65; }
+    }
+
+    /* ==========================================================
+       CONTAINER & HEADER
+       ========================================================== */
+    .app-wrapper {
+      width: 100%;
+      max-width: 1140px;
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    header {
+      text-align: center;
+      position: relative;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .title-banner {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-card);
+      padding: 10px 28px;
+      border-radius: 50px;
+      box-shadow: var(--shadow-sm);
+      border: 3.5px solid var(--baby-pink);
+    }
+
+    .title-banner h1 {
+      font-size: clamp(1.4rem, 4.2vw, 2.15rem);
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      color: #633373;
+      text-shadow: 1px 1px 0 #ffffff;
+    }
+
+    .subtitle {
+      font-size: clamp(0.85rem, 2.4vw, 1.05rem);
+      color: var(--text-muted);
+      margin-top: 6px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    /* Top Action Icons (Sound Toggle) */
+    .top-bar-icons {
+      position: absolute;
+      right: 4px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: white;
+      border: 2px solid var(--lavender);
+      color: var(--text-dark);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      box-shadow: 0 3px 0 var(--lavender-dark);
+      transition: all 0.15s ease;
+      outline: none;
+    }
+    .icon-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 0 var(--lavender-dark);
+      background: #faf4ff;
+    }
+    .icon-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--lavender-dark);
+    }
+
+    /* ==========================================================
+       MAIN CONTENT: MAZE (LEFT) + STACK PANEL (RIGHT)
+       ========================================================== */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      width: 100%;
+      align-items: start;
+    }
+
+    @media (min-width: 920px) {
+      .main-grid {
+        grid-template-columns: minmax(0, 1.32fr) minmax(320px, 0.88fr);
+      }
+    }
+
+    /* ==========================================================
+       LEFT COLUMN: MAZE PLAYGROUND
+       ========================================================== */
+    .maze-container-card {
+      background: var(--bg-card);
+      border-radius: 30px;
+      padding: 20px;
+      box-shadow: var(--shadow-md);
+      border: 4px solid white;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      position: relative;
+    }
+
+    /* Status Action Toast */
+    .action-toast {
+      width: 100%;
+      padding: 10px 18px;
+      border-radius: 20px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.25s ease;
+      min-height: 46px;
+      text-align: center;
+      border: 2px dashed rgba(0, 0, 0, 0.08);
+      background: #fbf9fc;
+      color: var(--text-dark);
+    }
+    .action-toast.push {
+      background: #e6fcf5;
+      color: #127460;
+      border-color: var(--mint-dark);
+      animation: pulseToast 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .action-toast.pop {
+      background: #ffe9f1;
+      color: #af2b5c;
+      border-color: var(--baby-pink-dark);
+      animation: shakeToast 0.35s ease;
+    }
+    .action-toast.win {
+      background: #fff9d7;
+      color: #856102;
+      border-color: var(--butter-yellow-dark);
+      animation: bounceWin 0.6s infinite alternate ease-in-out;
+    }
+
+    @keyframes pulseToast {
+      0% { transform: scale(0.96); opacity: 0.8; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes shakeToast {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+    }
+    @keyframes bounceWin {
+      from { transform: scale(1); }
+      to { transform: scale(1.02); }
+    }
+
+    /* Maze Viewport & Stage */
+    .maze-viewport {
+      position: relative;
+      width: min(84vw, 490px);
+      height: min(84vw, 490px);
+      margin: 0 auto;
+      border-radius: 24px;
+      background: #fffaf0;
+      padding: 8px;
+      box-shadow: inset 0 3px 12px rgba(101, 67, 33, 0.12), 0 6px 0 #eeddc9;
+      border: 4px solid #eeddc9;
+      overflow: hidden;
+    }
+
+    /* Exact coordinate container for 100% pixel alignment */
+    .maze-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #fffdf9;
+    }
+
+    #maze {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      grid-template-rows: repeat(10, 1fr);
+      width: 100%;
+      height: 100%;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* SVG Breadcrumb / Web Overlay with viewBox for infinite scaling */
+    #webOverlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    /* Maze Cells */
+    .cell {
+      position: relative;
+      background: #fffdfa;
+      transition: background-color 0.22s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+    }
+
+    /* Wafer / Chocolate Bar Cozy Walls */
+    .cell.wall-top {
+      border-top: 3.5px solid var(--choco-wall);
+    }
+    .cell.wall-right {
+      border-right: 3.5px solid var(--choco-wall);
+    }
+    .cell.wall-bottom {
+      border-bottom: 3.5px solid var(--choco-wall);
+    }
+    .cell.wall-left {
+      border-left: 3.5px solid var(--choco-wall);
+    }
+
+    /* Cell States */
+    .cell.visited {
+      background-color: #e5f3ff; /* Soft sky blue */
+    }
+    .cell.visited::after {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--sky-blue-dark);
+      opacity: 0.55;
+    }
+
+    .cell.dead-end {
+      background-color: #ffe5ee !important; /* Soft baby pink/red */
+    }
+    .cell.dead-end::after {
+      content: '💤';
+      font-size: 0.76rem;
+      opacity: 0.9;
+      animation: floatZ 1.6s infinite ease-in-out;
+    }
+
+    @keyframes floatZ {
+      0%, 100% { transform: translateY(0) rotate(-6deg); }
+      50% { transform: translateY(-2px) rotate(6deg); }
+    }
+
+    .cell.current-cell {
+      background-color: #fffbbf !important; /* Glowing butter yellow */
+      box-shadow: inset 0 0 10px rgba(253, 255, 182, 0.95);
+      animation: pulseCell 1.2s infinite ease-in-out;
+    }
+    @keyframes pulseCell {
+      0%, 100% { filter: brightness(1); }
+      50% { filter: brightness(1.08); }
+    }
+
+    .cell.winning-path {
+      background-color: #cdf8ed !important; /* Pastel Mint */
+    }
+    .cell.winning-path::after {
+      content: '✨';
+      font-size: 0.8rem;
+      animation: starTwinkle 1.4s infinite alternate ease-in-out;
+    }
+    @keyframes starTwinkle {
+      0% { transform: scale(0.8) rotate(0deg); opacity: 0.7; }
+      100% { transform: scale(1.2) rotate(25deg); opacity: 1; }
+    }
+
+    /* Start 'A' and Exit 'B' Markers */
+    .marker-label {
+      position: absolute;
+      font-size: 0.72rem;
+      font-weight: 900;
+      border-radius: 8px;
+      padding: 1px 5px;
+      z-index: 5;
+      pointer-events: none;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+    .marker-start {
+      top: 2px;
+      left: 2px;
+      background: var(--mint);
+      color: #0b6350;
+      border: 1.5px solid var(--mint-dark);
+    }
+    .marker-exit {
+      bottom: 2px;
+      right: 2px;
+      background: var(--peach);
+      color: #8c4c00;
+      border: 1.5px solid var(--peach-dark);
+    }
+
+    /* ==========================================================
+       CUTE SPIDER ("FREEDOX") - INLINE SVG ACTOR
+       ========================================================== */
+    #spider {
+      position: absolute;
+      z-index: 25;
+      width: 10%;
+      height: 10%;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      transition: left 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  top 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .spider-inner {
+      width: 92%;
+      height: 92%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: spiderBob 1.6s infinite ease-in-out;
+      transform-origin: center center;
+      transition: transform 0.22s ease-out;
+    }
+
+    .spider-inner.squash {
+      animation: spiderHop 0.25s ease-out;
+    }
+
+    @keyframes spiderBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-3px) scale(1.02); }
+    }
+
+    @keyframes spiderHop {
+      0% { transform: scale(1, 1); }
+      35% { transform: scale(1.22, 0.78); }
+      70% { transform: scale(0.85, 1.18); }
+      100% { transform: scale(1, 1); }
+    }
+
+    /* Facing Direction Rotations & Tilts */
+    .face-right { transform: rotate(15deg) scaleX(1); }
+    .face-left  { transform: rotate(-15deg) scaleX(-1); }
+    .face-down  { transform: translateY(2px) scale(1.04, 0.96); }
+    .face-up    { transform: translateY(-3px) scale(0.96, 1.04); }
+
+    /* ==========================================================
+       STATS ROW
+       ========================================================== */
+    .stats-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .stat-pill {
+      background: white;
+      border: 2px solid #ecdce8;
+      border-radius: 50px;
+      padding: 6px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      box-shadow: var(--shadow-sm);
+    }
+    .stat-pill .icon {
+      font-size: 1.05rem;
+    }
+    .stat-pill .val {
+      color: #6a3b7b;
+      font-weight: 900;
+      font-size: 0.95rem;
+    }
+
+    /* ==========================================================
+       CONTROLS
+       ========================================================== */
+    .controls-wrapper {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .button-group {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .btn {
+      font-family: var(--font-rounded);
+      font-size: 0.95rem;
+      font-weight: 800;
+      padding: 10px 20px;
+      border-radius: 50px;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.15s ease;
+      letter-spacing: 0.2px;
+      outline: none;
+    }
+    .btn:active:not(:disabled) {
+      transform: translateY(3px) !important;
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      filter: grayscale(40%);
+      transform: none !important;
+      box-shadow: none !important;
+    }
+
+    .btn-step {
+      background: var(--sky-blue);
+      color: #154670;
+      box-shadow: 0 4px 0 var(--sky-blue-dark), 0 8px 16px rgba(162, 210, 255, 0.35);
+    }
+    .btn-step:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 0 var(--sky-blue-dark), 0 10px 20px rgba(162, 210, 255, 0.45);
+      background: #b2dbff;
+    }
+
+    .btn-auto {
+      background: var(--mint);
+      color: #0b5e4c;
+      box-shadow: 0 4px 0 var(--mint-dark), 0 8px 16px rgba(184, 242, 230, 0.4);
+    }
+    .btn-auto:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 0 var(--mint-dark), 0 10px 20px rgba(184, 242, 230, 0.5);
+      background: #c7f7ec;
+    }
+
+    .btn-pause {
+      background: var(--butter-yellow);
+      color: #726500;
+      box-shadow: 0 4px 0 var(--butter-yellow-dark), 0 8px 16px rgba(253, 255, 182, 0.4);
+    }
+    .btn-pause:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 0 var(--butter-yellow-dark);
+      background: #feffd0;
+    }
+
+    .btn-new {
+      background: var(--baby-pink);
+      color: #7c264a;
+      box-shadow: 0 4px 0 var(--baby-pink-dark), 0 8px 16px rgba(255, 200, 221, 0.4);
+    }
+    .btn-new:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 0 var(--baby-pink-dark), 0 10px 20px rgba(255, 200, 221, 0.5);
+      background: #ffd5e4;
+    }
+
+    .btn-reset {
+      background: #f1ecf6;
+      color: #554460;
+      box-shadow: 0 4px 0 #d9cde0;
+    }
+    .btn-reset:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 0 #d9cde0;
+      background: #faf7fd;
+    }
+
+    /* Speed Control Pill */
+    .speed-control {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: white;
+      padding: 6px 18px;
+      border-radius: 40px;
+      border: 2px solid #ecdce8;
+      box-shadow: var(--shadow-sm);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .speed-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 130px;
+      height: 8px;
+      border-radius: 4px;
+      background: #e9e3ed;
+      outline: none;
+    }
+    .speed-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--lavender-dark);
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+      border: 2px solid white;
+      transition: transform 0.1s;
+    }
+    .speed-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+    }
+
+    /* ==========================================================
+       RIGHT COLUMN: NOTEBOOK STACK PANEL
+       ========================================================== */
+    .stack-panel-card {
+      background: #fffdfc;
+      border-radius: 30px;
+      padding: 22px 18px;
+      box-shadow: var(--shadow-md);
+      border: 4px solid white;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      min-height: 530px;
+      max-height: 680px;
+      position: relative;
+      background-image: radial-gradient(#ebdbe7 1.2px, transparent 1.2px);
+      background-size: 16px 16px;
+    }
+
+    /* Cute Washi Tape Decor on Top */
+    .washi-tape {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-1.5deg);
+      width: 130px;
+      height: 26px;
+      background: rgba(255, 200, 221, 0.9);
+      border-left: 3px dashed rgba(255, 255, 255, 0.7);
+      border-right: 3px dashed rgba(255, 255, 255, 0.7);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+      z-index: 5;
+    }
+
+    .stack-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px dashed #eedce8;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      margin-top: 6px;
+    }
+
+    .stack-title-box h2 {
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: #5d346d;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .stack-title-box p {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .depth-badge {
+      background: var(--butter-yellow);
+      border: 2px solid var(--butter-yellow-dark);
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      font-weight: 900;
+      color: #6a5e00;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Stack Items Container (Scrollable) */
+    .stack-list-container {
+      flex: 1;
+      overflow-y: auto;
+      padding-right: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .stack-list-container::-webkit-scrollbar {
+      width: 6px;
+    }
+    .stack-list-container::-webkit-scrollbar-thumb {
+      background: #e4d7e6;
+      border-radius: 10px;
+    }
+
+    .stack-empty-state {
+      margin: auto;
+      text-align: center;
+      padding: 24px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+    .stack-empty-state .icon {
+      font-size: 2.2rem;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    /* Stack Cards */
+    .stack-item {
+      background: white;
+      border-radius: 14px;
+      padding: 9px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 2px solid #ecdce6;
+      box-shadow: 0 2px 6px rgba(101, 67, 33, 0.05);
+      position: relative;
+      transition: all 0.22s ease;
+    }
+
+    /* Slide in animation for PUSH */
+    .stack-item.push-enter {
+      animation: stackSlideIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+    @keyframes stackSlideIn {
+      0% {
+        opacity: 0;
+        transform: translateY(-16px) scale(0.92);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Fly out animation for POP */
+    .stack-item.pop-exit {
+      animation: stackFlyOut 0.35s ease-in forwards;
+      background: #fff0f3;
+      border-color: #ffb3c1;
+    }
+    @keyframes stackFlyOut {
+      0% {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+        max-height: 52px;
+        margin-bottom: 8px;
+      }
+      60% {
+        opacity: 0.55;
+        transform: translateX(35px) scale(0.9);
+      }
+      100% {
+        opacity: 0;
+        transform: translateX(80px) scale(0.7);
+        max-height: 0;
+        padding-top: 0;
+        padding-bottom: 0;
+        margin-bottom: 0;
+        border-width: 0;
+      }
+    }
+
+    /* Top item styling */
+    .stack-item.is-top {
+      border-color: #ffd166;
+      background: #fffdf5;
+      box-shadow: 0 0 12px rgba(255, 209, 102, 0.48), 0 3px 8px rgba(0, 0, 0, 0.04);
+      transform: scale(1.02);
+    }
+
+    .item-coord-badge {
+      font-family: monospace;
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #4a3e4d;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .item-coord-badge .cell-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--sky-blue);
+    }
+    .stack-item.is-top .cell-dot {
+      background: #ffd166;
+      box-shadow: 0 0 6px #ffd166;
+    }
+
+    .item-top-pill {
+      background: linear-gradient(135deg, #ffd166, #ffbe0b);
+      color: #6a4900;
+      font-size: 0.7rem;
+      font-weight: 900;
+      padding: 2px 8px;
+      border-radius: 20px;
+      letter-spacing: 0.4px;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      animation: pulseTop 1.4s infinite alternate;
+    }
+    @keyframes pulseTop {
+      from { transform: scale(0.95); }
+      to { transform: scale(1.05); }
+    }
+
+    .item-pop-pill {
+      background: var(--baby-pink);
+      color: #8c1d45;
+      font-size: 0.68rem;
+      font-weight: 900;
+      padding: 2px 8px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .item-index {
+      font-size: 0.72rem;
+      color: #a497a7;
+      font-weight: 800;
+    }
+
+    /* Algorithm Legend */
+    .algo-legend {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 2px dashed #eedce8;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .legend-box {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================
+       WIN MODAL
+       ========================================================== */
+    .modal-backdrop {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(82, 59, 92, 0.45);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+      padding: 16px;
+    }
+    .modal-backdrop.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      background: white;
+      border-radius: 34px;
+      padding: 28px 24px;
+      max-width: 440px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 20px 48px rgba(93, 52, 109, 0.25);
+      border: 4px solid var(--baby-pink);
+      transform: scale(0.85) translateY(20px);
+      transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      position: relative;
+    }
+    .modal-backdrop.show .modal-card {
+      transform: scale(1) translateY(0);
+    }
+
+    .modal-spider-dance {
+      width: 110px;
+      height: 110px;
+      margin: -40px auto 10px;
+      animation: spiderVictory 0.7s infinite alternate ease-in-out;
+    }
+    @keyframes spiderVictory {
+      0% { transform: translateY(0) rotate(-6deg) scale(1); }
+      100% { transform: translateY(-12px) rotate(6deg) scale(1.08); }
+    }
+
+    .modal-title {
+      font-size: 1.65rem;
+      font-weight: 900;
+      color: #6a3b7b;
+      margin-bottom: 6px;
+    }
+    .modal-desc {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+      line-height: 1.45;
+      font-weight: 700;
+    }
+
+    .win-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: #faf4fc;
+      border-radius: 18px;
+      padding: 12px 8px;
+      margin-bottom: 20px;
+      border: 2px dashed #ebd8ec;
+    }
+    .win-stat-cell .number {
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: #6a3b7b;
+    }
+    .win-stat-cell .label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    /* Confetti Canvas */
+    #confettiCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 90;
+    }
+
+    /* Footer Guide */
+    .guide-box {
+      background: rgba(255, 255, 255, 0.75);
+      border-radius: 18px;
+      padding: 12px 18px;
+      width: 100%;
+      border: 2px dashed #e4d5e2;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+      text-align: center;
+      font-weight: 600;
+    }
+    .guide-box strong {
+      color: #6a3b7b;
+    }
+
+    .key-badge {
+      display: inline-block;
+      background: #eee;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      padding: 1px 6px;
+      font-size: 0.75rem;
+      font-family: monospace;
+      box-shadow: 0 1px 0 #bbb;
+      color: #333;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Floating Background Clouds -->
+  <div class="bg-clouds" aria-hidden="true">
+    <div class="cloud-pill cloud-1"></div>
+    <div class="cloud-pill cloud-2"></div>
+    <div class="cloud-pill cloud-3"></div>
+    <div class="bg-deco-star" style="top: 15%; left: 10%;">✨</div>
+    <div class="bg-deco-star" style="top: 25%; right: 12%; animation-delay: -1.5s;">🌸</div>
+    <div class="bg-deco-star" style="top: 80%; left: 8%; animation-delay: -2s;">⭐</div>
+    <div class="bg-deco-star" style="top: 75%; right: 8%; animation-delay: -0.7s;">✨</div>
+  </div>
+
+  <!-- Confetti Canvas for Victory Sparkles -->
+  <canvas id="confettiCanvas"></canvas>
+
+  <div class="app-wrapper">
+
+    <!-- Header Section -->
+    <header>
+      <div class="title-banner">
+        <span style="font-size: 1.8rem;" aria-hidden="true">🕸️</span>
+        <h1>Freedox: Free the Spider!</h1>
+        <span style="font-size: 1.8rem;" aria-hidden="true">🌸</span>
+      </div>
+      <p class="subtitle">
+        Watch DFS with explicit-stack backtracking guide cute Freedox home!
+      </p>
+
+      <div class="top-bar-icons">
+        <button id="soundBtn" class="icon-btn" aria-label="Toggle Sound" title="Sound Effects (On/Off)">
+          <span id="soundIcon">🔊</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="main-grid">
+
+      <!-- LEFT: MAZE PLAYGROUND -->
+      <section class="maze-container-card" aria-label="Maze Board and Controls">
+
+        <!-- Live Action Status Toast -->
+        <div id="actionToast" class="action-toast" role="status" aria-live="polite">
+          <span>✨ Ready! Click <strong>Step</strong> or <strong>Auto Solve</strong> to begin.</span>
+        </div>
+
+        <!-- Maze Viewport with Dynamic Cells & SVG Web Overlay -->
+        <div class="maze-viewport" id="mazeViewport">
+          <div class="maze-stage" id="mazeStage">
+            <!-- 10x10 Maze Grid -->
+            <div id="maze" role="grid" aria-label="10 by 10 maze grid"></div>
+
+            <!-- SVG Silk Thread / Breadcrumbs Overlay (viewBox 0 0 1000 1000 ensures 100% precision) -->
+            <svg id="webOverlay" viewBox="0 0 1000 1000" preserveAspectRatio="none">
+              <polyline id="silkPath" fill="none" stroke="#68D8D6" stroke-width="20"
+                        stroke-linecap="round" stroke-linejoin="round"
+                        stroke-dasharray="28, 20" filter="drop-shadow(0 0 4px rgba(104, 216, 214, 0.8))" />
+            </svg>
+
+            <!-- Cute Animated Spider (Freedox) -->
+            <div id="spider" aria-label="Freedox the cute spider">
+              <div class="spider-inner" id="spiderInner">
+                <!-- Adorable Kawaii Spider SVG -->
+                <svg viewBox="0 0 100 100" width="100%" height="100%">
+                  <defs>
+                    <radialGradient id="spiderBodyGrad" cx="35%" cy="35%" r="65%">
+                      <stop offset="0%" stop-color="#C5A3FF" />
+                      <stop offset="60%" stop-color="#9368D8" />
+                      <stop offset="100%" stop-color="#6F42B5" />
+                    </radialGradient>
+                    <radialGradient id="eyeShine" cx="35%" cy="35%" r="50%">
+                      <stop offset="0%" stop-color="#ffffff" />
+                      <stop offset="100%" stop-color="#dddddd" />
+                    </radialGradient>
+                  </defs>
+
+                  <!-- 8 Cute Rounded Curved Legs -->
+                  <!-- Left Legs -->
+                  <path d="M 32 40 Q 12 24 8 36" fill="none" stroke="#6F42B5" stroke-width="5" stroke-linecap="round" />
+                  <path d="M 28 50 Q 8 46 6 58" fill="none" stroke="#6F42B5" stroke-width="5" stroke-linecap="round" />
+                  <path d="M 30 60 Q 10 68 12 80" fill="none" stroke="#6F42B5" stroke-width="5" stroke-linecap="round" />
+                  <path d="M 36 68 Q 20 86 26 94" fill="none" stroke="#6F42B5" stroke-width="5" stroke-linecap="round" />
+
+                  <!-- Right Legs -->
+                  <path d="M 68 40 Q 88 24 92 36" fill="none" stroke="#6F42B5" stroke-width="5" stroke-linecap="round" />
+                  <path d="M 72 50 Q 92 46 94 58" fill="none" stroke="#6F42B5" stroke-width="5" stroke-linecap="round" />
+                  <path d="M 70 60 Q 90 68 88 80" fill="none" stroke="#6F42B5" stroke-width="5" stroke-linecap="round" />
+                  <path d="M 64 68 Q 80 86 74 94" fill="none" stroke="#6F42B5" stroke-width="5" stroke-linecap="round" />
+
+                  <!-- Chubby Fluffy Body -->
+                  <circle cx="50" cy="54" r="30" fill="url(#spiderBodyGrad)" />
+
+                  <!-- Cute Rosy Cheeks -->
+                  <ellipse cx="33" cy="62" rx="5.5" ry="3.5" fill="#FF8DA1" opacity="0.85" />
+                  <ellipse cx="67" cy="62" rx="5.5" ry="3.5" fill="#FF8DA1" opacity="0.85" />
+
+                  <!-- Big Adorable Anime Googly Eyes -->
+                  <!-- Left Eye -->
+                  <circle cx="38" cy="46" r="10" fill="#221C2B" />
+                  <circle cx="36" cy="43" r="4" fill="url(#eyeShine)" />
+                  <circle cx="41" cy="49" r="1.8" fill="#ffffff" />
+
+                  <!-- Right Eye -->
+                  <circle cx="62" cy="46" r="10" fill="#221C2B" />
+                  <circle cx="60" cy="43" r="4" fill="url(#eyeShine)" />
+                  <circle cx="65" cy="49" r="1.8" fill="#ffffff" />
+
+                  <!-- Tiny Cute Smiling Mouth -->
+                  <path d="M 46 59 Q 50 64 54 59" fill="none" stroke="#221C2B" stroke-width="2.5" stroke-linecap="round" />
+
+                  <!-- Little Daisy Headclip -->
+                  <g transform="translate(62, 26) scale(0.7)">
+                    <circle cx="0" cy="-6" r="3" fill="#ffffff" />
+                    <circle cx="6" cy="0" r="3" fill="#ffffff" />
+                    <circle cx="0" cy="6" r="3" fill="#ffffff" />
+                    <circle cx="-6" cy="0" r="3" fill="#ffffff" />
+                    <circle cx="0" cy="0" r="3" fill="#FFD166" />
+                  </g>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Stats Row -->
+        <div class="stats-row">
+          <div class="stat-pill" title="Total moves explored">
+            <span class="icon">👣</span>
+            <span>Moves:</span>
+            <span id="statMoves" class="val">0</span>
+          </div>
+          <div class="stat-pill" title="Dead-ends popped during backtracking">
+            <span class="icon">💔</span>
+            <span>Pops:</span>
+            <span id="statPops" class="val">0</span>
+          </div>
+          <div class="stat-pill" title="Current depth of explicit DFS stack">
+            <span class="icon">📦</span>
+            <span>Stack Depth:</span>
+            <span id="statDepth" class="val">1</span>
+          </div>
+        </div>
+
+        <!-- Interactive Controls -->
+        <div class="controls-wrapper">
+          <div class="button-group">
+            <button id="stepBtn" class="btn btn-step" aria-label="Step DFS forward once">
+              <span>▶</span> Step
+            </button>
+            <button id="autoBtn" class="btn btn-auto" aria-label="Auto solve the maze">
+              <span>⚡</span> Auto Solve
+            </button>
+            <button id="resetBtn" class="btn btn-reset" aria-label="Reset solver to start">
+              <span>⏪</span> Reset
+            </button>
+            <button id="newMazeBtn" class="btn btn-new" aria-label="Generate a new randomized maze">
+              <span>🔄</span> New Maze
+            </button>
+          </div>
+
+          <!-- Speed Slider -->
+          <div class="speed-control">
+            <span>🐢 Slow</span>
+            <input type="range" id="speedSlider" class="speed-slider" min="1" max="10" value="6"
+                   aria-label="Animation speed controller (1 slow, 10 fast)">
+            <span>🐇 Fast</span>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- RIGHT: STACK PANEL (NOTEBOOK CARD) -->
+      <aside class="stack-panel-card" aria-label="Memory Stack Visualizer">
+        <div class="washi-tape" aria-hidden="true"></div>
+
+        <div class="stack-header">
+          <div class="stack-title-box">
+            <h2><span>🧵</span> Silk Stack (LIFO)</h2>
+            <p>Explicit Stack DFS Tracker</p>
+          </div>
+          <div class="depth-badge">
+            Depth: <span id="stackDepthBadge">1</span>
+          </div>
+        </div>
+
+        <!-- Live Stack Items (Newest on Top) -->
+        <div id="stackList" class="stack-list-container" role="list" aria-label="Current cells in stack">
+          <!-- Stack items inserted here dynamically -->
+        </div>
+
+        <!-- Algorithm Legend -->
+        <div class="algo-legend">
+          <div class="legend-item">
+            <div class="legend-box" style="background: #e5f3ff; border: 1.5px solid var(--sky-blue);"></div>
+            <span>Visited (In Stack)</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-box" style="background: #ffe5ee; border: 1.5px solid var(--baby-pink-dark);"></div>
+            <span>Dead End (Popped 💤)</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-box" style="background: #fffbbf; border: 1.5px solid var(--butter-yellow-dark);"></div>
+            <span>Current Top Cell</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-box" style="background: #cdf8ed; border: 1.5px solid var(--mint-dark);"></div>
+            <span>Solved Path ✨</span>
+          </div>
+        </div>
+      </aside>
+
+    </main>
+
+    <!-- Mini Bottom Guide / Keyboard Accessibility -->
+    <footer class="guide-box">
+      💡 <strong>Keyboard Shortcut:</strong> Press <kbd class="key-badge">Spacebar</kbd> anytime to step through DFS!
+      When a cell hits a dead end, it is <strong>POPPED</strong> from the stack and turns pink 💤.
+    </footer>
+
+  </div>
+
+  <!-- VICTORY WIN MODAL -->
+  <div id="winModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="winTitle">
+    <div class="modal-card">
+      <div class="modal-spider-dance">
+        <!-- Victorious Happy Spider SVG -->
+        <svg viewBox="0 0 100 100" width="100%" height="100%">
+          <defs>
+            <radialGradient id="spiderWinGrad" cx="35%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#FFC8DD" />
+              <stop offset="60%" stop-color="#FFAAA6" />
+              <stop offset="100%" stop-color="#FF758F" />
+            </radialGradient>
+          </defs>
+          <!-- Raised Cheerful Legs -->
+          <path d="M 28 44 Q 8 20 14 10" fill="none" stroke="#FF758F" stroke-width="5" stroke-linecap="round" />
+          <path d="M 26 52 Q 4 36 2 48" fill="none" stroke="#FF758F" stroke-width="5" stroke-linecap="round" />
+          <path d="M 28 62 Q 6 68 8 82" fill="none" stroke="#FF758F" stroke-width="5" stroke-linecap="round" />
+          <path d="M 34 70 Q 18 88 24 96" fill="none" stroke="#FF758F" stroke-width="5" stroke-linecap="round" />
+
+          <path d="M 72 44 Q 92 20 86 10" fill="none" stroke="#FF758F" stroke-width="5" stroke-linecap="round" />
+          <path d="M 74 52 Q 96 36 98 48" fill="none" stroke="#FF758F" stroke-width="5" stroke-linecap="round" />
+          <path d="M 72 62 Q 94 68 92 82" fill="none" stroke="#FF758F" stroke-width="5" stroke-linecap="round" />
+          <path d="M 66 70 Q 82 88 76 96" fill="none" stroke="#FF758F" stroke-width="5" stroke-linecap="round" />
+
+          <!-- Body -->
+          <circle cx="50" cy="54" r="30" fill="url(#spiderWinGrad)" />
+          <!-- Cheeks -->
+          <ellipse cx="32" cy="62" rx="6" ry="4" fill="#FF477E" opacity="0.65" />
+          <ellipse cx="68" cy="62" rx="6" ry="4" fill="#FF477E" opacity="0.65" />
+          <!-- Happy Closed Eyes (^ ^) -->
+          <path d="M 32 46 Q 38 40 44 46" fill="none" stroke="#331826" stroke-width="3" stroke-linecap="round" />
+          <path d="M 56 46 Q 62 40 68 46" fill="none" stroke="#331826" stroke-width="3" stroke-linecap="round" />
+          <!-- Wide Joyful Open Mouth -->
+          <path d="M 44 58 Q 50 68 56 58 Z" fill="#991B38" />
+
+          <!-- Golden Crown -->
+          <polygon points="40,24 45,30 50,22 55,30 60,24 58,34 42,34" fill="#FFD166" stroke="#E0A91D" stroke-width="1.5" />
+        </svg>
+      </div>
+
+      <h2 id="winTitle" class="modal-title">🎉 Freedox is Free!</h2>
+      <p class="modal-desc">
+        With explicit Depth-First Search stack backtracking, our cute little spider reached Exit B safely!
+      </p>
+
+      <div class="win-stats-grid">
+        <div class="win-stat-cell">
+          <div id="winPathLen" class="number">0</div>
+          <div class="label">Final Path</div>
+        </div>
+        <div class="win-stat-cell">
+          <div id="winTotalMoves" class="number">0</div>
+          <div class="label">Total Steps</div>
+        </div>
+        <div class="win-stat-cell">
+          <div id="winPops" class="number">0</div>
+          <div class="label">Dead Ends</div>
+        </div>
+      </div>
+
+      <div class="button-group">
+        <button id="modalPlayAgainBtn" class="btn btn-auto">
+          <span>🔄</span> Play New Maze
+        </button>
+        <button id="modalCloseBtn" class="btn btn-reset">
+          <span>👀</span> Review Path
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================
+       GAME ENGINE & ALGORITHMS (DFS & GRAPHICS)
+       ========================================================== */ -->
+  <script>
+    /*
+     * FREEDOX (Free the Spider)
+     * Single-file HTML5 Game with zero external dependencies.
+     * Core Algorithm: Depth-First Search (DFS) with explicit Stack backtracking.
+     */
+
+    // --- CONFIGURATION CONSTANTS ---
+    const ROWS = 10;
+    const COLS = 10;
+    const START_ROW = 0;
+    const START_COL = 0;
+    const EXIT_ROW = 9;
+    const EXIT_COL = 9;
+
+    // Direction Offsets & Rotations
+    const DIRS = [
+      { name: 'right', dr: 0,  dc: 1,  opposite: 'left',   rotClass: 'face-right' },
+      { name: 'down',  dr: 1,  dc: 0,  opposite: 'top',    rotClass: 'face-down'  },
+      { name: 'left',  dr: 0,  dc: -1, opposite: 'right',  rotClass: 'face-left'  },
+      { name: 'up',    dr: -1, dc: 0,  opposite: 'bottom', rotClass: 'face-up'    }
+    ];
+
+    // --- SOUND SYNTHESIZER (Web Audio API) ---
+    class SoundFX {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) {
+            this.ctx = new AudioContext();
+          }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      toggleMute() {
+        this.muted = !this.muted;
+        return this.muted;
+      }
+
+      // Step sound: Gentle sweet marimba bubble
+      playStep(depth) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+
+        try {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          const now = this.ctx.currentTime;
+
+          // Pentatonic frequency scaling with depth
+          const baseFreq = 380;
+          const pentatonicSteps = [0, 2, 4, 7, 9, 12, 14, 16];
+          const noteIndex = depth % pentatonicSteps.length;
+          const freq = baseFreq * Math.pow(2, pentatonicSteps[noteIndex] / 12);
+
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          osc.frequency.exponentialRampToValueAtTime(freq * 1.05, now + 0.08);
+
+          gain.gain.setValueAtTime(0.16, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+
+          osc.start(now);
+          osc.stop(now + 0.12);
+        } catch (e) {
+          // Graceful audio fallback
+        }
+      }
+
+      // Pop sound: Cute descending soft hollow bubble
+      playPop() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+
+        try {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          const now = this.ctx.currentTime;
+
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(420, now);
+          osc.frequency.exponentialRampToValueAtTime(180, now + 0.14);
+
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+
+          osc.start(now);
+          osc.stop(now + 0.14);
+        } catch (e) {
+          // Graceful audio fallback
+        }
+      }
+
+      // Victory arpeggio
+      playWin() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+
+        try {
+          const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51]; // C5, E5, G5, C6, E6
+          notes.forEach((freq, i) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            const start = this.ctx.currentTime + i * 0.11;
+
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, start);
+
+            gain.gain.setValueAtTime(0.2, start);
+            gain.gain.exponentialRampToValueAtTime(0.001, start + 0.28);
+
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+
+            osc.start(start);
+            osc.stop(start + 0.28);
+          });
+        } catch (e) {
+          // Graceful audio fallback
+        }
+      }
+    }
+
+    const sound = new SoundFX();
+
+    // --- CONFETTI PARTICLE SYSTEM ---
+    class ConfettiManager {
+      constructor(canvas) {
+        this.canvas = canvas;
+        this.ctx = canvas.getContext('2d');
+        this.particles = [];
+        this.animId = null;
+        this.colors = ['#B8F2E6', '#FFC8DD', '#CDB4DB', '#FDFFB6', '#A2D2FF', '#FFD6A5', '#FF9AA2'];
+        this.resize();
+        window.addEventListener('resize', () => this.resize());
+      }
+
+      resize() {
+        this.canvas.width = window.innerWidth;
+        this.canvas.height = window.innerHeight;
+      }
+
+      burst() {
+        this.particles = [];
+        const count = 120;
+        for (let i = 0; i < count; i++) {
+          this.particles.push({
+            x: this.canvas.width / 2 + (Math.random() - 0.5) * 120,
+            y: this.canvas.height / 2 - 40,
+            vx: (Math.random() - 0.5) * 14,
+            vy: (Math.random() - 0.95) * 16,
+            size: Math.random() * 8 + 6,
+            color: this.colors[Math.floor(Math.random() * this.colors.length)],
+            rotation: Math.random() * 360,
+            rotSpeed: (Math.random() - 0.5) * 12,
+            type: Math.random() > 0.4 ? 'rect' : 'circle',
+            opacity: 1
+          });
+        }
+        if (!this.animId) {
+          this.render();
+        }
+      }
+
+      render() {
+        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+        let activeCount = 0;
+
+        for (let p of this.particles) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.38; // gravity
+          p.vx *= 0.985; // air friction
+          p.rotation += p.rotSpeed;
+          p.opacity -= 0.007;
+
+          if (p.opacity > 0 && p.y < this.canvas.height + 50) {
+            activeCount++;
+            this.ctx.save();
+            this.ctx.globalAlpha = Math.max(0, p.opacity);
+            this.ctx.fillStyle = p.color;
+            this.ctx.translate(p.x, p.y);
+            this.ctx.rotate((p.rotation * Math.PI) / 180);
+
+            if (p.type === 'rect') {
+              this.ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 1.3);
+            } else {
+              this.ctx.beginPath();
+              this.ctx.arc(0, 0, p.size / 2, 0, Math.PI * 2);
+              this.ctx.fill();
+            }
+            this.ctx.restore();
+          }
+        }
+
+        if (activeCount > 0) {
+          this.animId = requestAnimationFrame(() => this.render());
+        } else {
+          this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+          this.animId = null;
+        }
+      }
+
+      clear() {
+        if (this.animId) {
+          cancelAnimationFrame(this.animId);
+          this.animId = null;
+        }
+        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+        this.particles = [];
+      }
+    }
+
+    const confetti = new ConfettiManager(document.getElementById('confettiCanvas'));
+
+    // --- MAZE GENERATOR (Recursive Backtracker) ---
+    class MazeGenerator {
+      static generate(rows, cols) {
+        // Initialize 10x10 grid with all 4 walls closed
+        const grid = [];
+        for (let r = 0; r < rows; r++) {
+          grid[r] = [];
+          for (let c = 0; c < cols; c++) {
+            grid[r][c] = {
+              r,
+              c,
+              walls: { top: true, right: true, bottom: true, left: true },
+              visited: false
+            };
+          }
+        }
+
+        // Carve spanning tree using randomized DFS backtracker
+        // Guarantees a solvable path from (0,0) to (9,9)
+        const stack = [];
+        const startCell = grid[0][0];
+        startCell.visited = true;
+        stack.push(startCell);
+
+        while (stack.length > 0) {
+          const curr = stack[stack.length - 1];
+          const unvisitedNeighbors = [];
+
+          for (let d of DIRS) {
+            const nr = curr.r + d.dr;
+            const nc = curr.c + d.dc;
+            if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && !grid[nr][nc].visited) {
+              unvisitedNeighbors.push({ cell: grid[nr][nc], dir: d });
+            }
+          }
+
+          if (unvisitedNeighbors.length > 0) {
+            // Pick random unvisited neighbor
+            const chosen = unvisitedNeighbors[Math.floor(Math.random() * unvisitedNeighbors.length)];
+            const neighbor = chosen.cell;
+            const dir = chosen.dir;
+
+            // Knock down walls between curr and neighbor
+            curr.walls[dir.name] = false;
+            neighbor.walls[dir.opposite] = false;
+
+            neighbor.visited = true;
+            stack.push(neighbor);
+          } else {
+            stack.pop();
+          }
+        }
+
+        // Reset visited flags for the actual DFS solver
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            grid[r][c].visited = false;
+          }
+        }
+
+        return grid;
+      }
+    }
+
+    // --- GAME CONTROLLER & DFS SOLVER ---
+    class FreedoxGame {
+      constructor() {
+        // DOM Elements
+        this.mazeEl = document.getElementById('maze');
+        this.mazeStage = document.getElementById('mazeStage');
+        this.spiderEl = document.getElementById('spider');
+        this.spiderInner = document.getElementById('spiderInner');
+        this.silkPathEl = document.getElementById('silkPath');
+        this.stackListEl = document.getElementById('stackList');
+        this.toastEl = document.getElementById('actionToast');
+        this.statMovesEl = document.getElementById('statMoves');
+        this.statPopsEl = document.getElementById('statPops');
+        this.statDepthEl = document.getElementById('statDepth');
+        this.stackDepthBadge = document.getElementById('stackDepthBadge');
+        this.stepBtn = document.getElementById('stepBtn');
+        this.autoBtn = document.getElementById('autoBtn');
+        this.resetBtn = document.getElementById('resetBtn');
+        this.newMazeBtn = document.getElementById('newMazeBtn');
+        this.speedSlider = document.getElementById('speedSlider');
+        this.soundBtn = document.getElementById('soundBtn');
+        this.soundIcon = document.getElementById('soundIcon');
+        this.winModal = document.getElementById('winModal');
+        this.winPathLenEl = document.getElementById('winPathLen');
+        this.winTotalMovesEl = document.getElementById('winTotalMoves');
+        this.winPopsEl = document.getElementById('winPops');
+        this.modalPlayAgainBtn = document.getElementById('modalPlayAgainBtn');
+        this.modalCloseBtn = document.getElementById('modalCloseBtn');
+
+        // State Variables
+        this.maze = null;
+        this.cellElements = [];
+        this.stack = []; // Explicit DFS Stack: array of { r, c }
+        this.visited = []; // 2D boolean array for visited cells in DFS
+        this.deadEnds = []; // 2D boolean array for dead-end (popped) cells
+        this.isAutoSolving = false;
+        this.autoTimer = null;
+        this.isWon = false;
+        this.stats = { moves: 0, pops: 0 };
+        this.speedMs = 280;
+
+        // Bind UI Events
+        this.bindEvents();
+
+        // Build Initial Maze & Setup
+        this.initNewMaze();
+      }
+
+      bindEvents() {
+        this.stepBtn.addEventListener('click', () => {
+          sound.init();
+          this.step();
+        });
+
+        this.autoBtn.addEventListener('click', () => {
+          sound.init();
+          this.toggleAutoSolve();
+        });
+
+        this.resetBtn.addEventListener('click', () => {
+          sound.init();
+          this.resetCurrentSolve();
+        });
+
+        this.newMazeBtn.addEventListener('click', () => {
+          sound.init();
+          this.initNewMaze();
+        });
+
+        this.speedSlider.addEventListener('input', (e) => {
+          this.updateSpeed(e.target.value);
+        });
+
+        this.soundBtn.addEventListener('click', () => {
+          const isMuted = sound.toggleMute();
+          this.soundIcon.textContent = isMuted ? '🔇' : '🔊';
+        });
+
+        this.modalPlayAgainBtn.addEventListener('click', () => {
+          this.hideWinModal();
+          this.initNewMaze();
+        });
+
+        this.modalCloseBtn.addEventListener('click', () => {
+          this.hideWinModal();
+        });
+
+        // Keyboard Shortcut: Spacebar for Step
+        window.addEventListener('keydown', (e) => {
+          if (e.code === 'Space' && !this.isAutoSolving && !this.isWon) {
+            e.preventDefault();
+            sound.init();
+            this.step();
+          }
+        });
+      }
+
+      updateSpeed(val) {
+        // Slider 1 (slow, 650ms) to 10 (fast, 40ms)
+        const v = parseInt(val, 10);
+        this.speedMs = Math.round(650 - ((v - 1) / 9) * 610);
+      }
+
+      // --- MAZE INITIALIZATION & RENDERING ---
+      initNewMaze() {
+        this.stopAutoSolve();
+        this.hideWinModal();
+        confetti.clear();
+
+        // Generate guaranteed solvable 10x10 maze
+        this.maze = MazeGenerator.generate(ROWS, COLS);
+
+        // Render DOM cells
+        this.renderMazeGrid();
+
+        // Reset DFS Solver State
+        this.resetSolverState();
+      }
+
+      renderMazeGrid() {
+        this.mazeEl.innerHTML = '';
+        this.cellElements = [];
+
+        for (let r = 0; r < ROWS; r++) {
+          this.cellElements[r] = [];
+          for (let c = 0; c < COLS; c++) {
+            const cellData = this.maze[r][c];
+            const cellDiv = document.createElement('div');
+            cellDiv.className = 'cell';
+            cellDiv.dataset.row = r;
+            cellDiv.dataset.col = c;
+            cellDiv.id = `cell-${r}-${c}`;
+
+            // Apply wall classes
+            if (cellData.walls.top) cellDiv.classList.add('wall-top');
+            if (cellData.walls.right) cellDiv.classList.add('wall-right');
+            if (cellData.walls.bottom) cellDiv.classList.add('wall-bottom');
+            if (cellData.walls.left) cellDiv.classList.add('wall-left');
+
+            // Start 'A' and Exit 'B' Badges
+            if (r === START_ROW && c === START_COL) {
+              const startBadge = document.createElement('span');
+              startBadge.className = 'marker-label marker-start';
+              startBadge.textContent = 'A 🌸';
+              cellDiv.appendChild(startBadge);
+            } else if (r === EXIT_ROW && c === EXIT_COL) {
+              const exitBadge = document.createElement('span');
+              exitBadge.className = 'marker-label marker-exit';
+              exitBadge.textContent = 'B ⭐';
+              cellDiv.appendChild(exitBadge);
+            }
+
+            this.mazeEl.appendChild(cellDiv);
+            this.cellElements[r][c] = cellDiv;
+          }
+        }
+      }
+
+      // --- DFS STATE INITIALIZATION ---
+      resetSolverState() {
+        this.stopAutoSolve();
+        this.isWon = false;
+        this.stats = { moves: 0, pops: 0 };
+
+        // Clean cell state styling
+        for (let r = 0; r < ROWS; r++) {
+          this.visited[r] = [];
+          this.deadEnds[r] = [];
+          for (let c = 0; c < COLS; c++) {
+            this.visited[r][c] = false;
+            this.deadEnds[r][c] = false;
+            const el = this.cellElements[r][c];
+            el.classList.remove('visited', 'dead-end', 'current-cell', 'winning-path');
+          }
+        }
+
+        // Initialize Explicit Stack with Start Cell (0,0)
+        // Step 1: PUSH start cell, mark visited
+        this.stack = [{ r: START_ROW, c: START_COL, dir: 'down' }];
+        this.visited[START_ROW][START_COL] = true;
+
+        // Position spider at start cell
+        this.positionSpider(START_ROW, START_COL, 'face-down', false);
+
+        // Update UI
+        this.updateStatsUI();
+        this.renderStackPanel();
+        this.renderCellStates();
+        this.renderSilkPath();
+        this.setToast('✨ Ready! Click Step or Auto Solve to begin.', 'idle');
+        this.updateButtonStates();
+      }
+
+      resetCurrentSolve() {
+        this.resetSolverState();
+      }
+
+      // --- EXPLICIT STACK DFS ALGORITHM ---
+      /*
+       * Explicit Stack Depth-First Search:
+       * 1. Peek top cell on stack.
+       * 2. If top cell is exit (9,9) -> Solved! Mark winning path & celebrate.
+       * 3. Look for an unvisited adjacent neighbor with NO wall blocking the path.
+       * 4. If neighbor found:
+       *    - Mark neighbor as visited.
+       *    - PUSH neighbor onto the explicit stack.
+       *    - Animate Freedox forward.
+       * 5. If NO unvisited neighbor exists (Dead end):
+       *    - Mark cell as dead-end (soft pink 💤).
+       *    - POP cell from the stack.
+       *    - Backtrack Freedox to the previous cell.
+       */
+      step() {
+        if (this.isWon || this.stack.length === 0) {
+          this.stopAutoSolve();
+          return false;
+        }
+
+        // 1. PEEK top cell
+        const top = this.stack[this.stack.length - 1];
+
+        // 2. CHECK IF GOAL REACHED
+        if (top.r === EXIT_ROW && top.c === EXIT_COL) {
+          this.handleWin();
+          return false;
+        }
+
+        // 3. Find next open, unvisited neighbor with no wall between
+        const cellData = this.maze[top.r][top.c];
+        let chosenNeighbor = null;
+
+        for (let d of DIRS) {
+          if (!cellData.walls[d.name]) {
+            const nr = top.r + d.dr;
+            const nc = top.c + d.dc;
+
+            if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS && !this.visited[nr][nc]) {
+              chosenNeighbor = { r: nr, c: nc, dir: d };
+              break; // Standard DFS exploration order
+            }
+          }
+        }
+
+        let poppedItem = null;
+
+        if (chosenNeighbor) {
+          // --- PUSH OPERATION ---
+          const nr = chosenNeighbor.r;
+          const nc = chosenNeighbor.c;
+          this.visited[nr][nc] = true;
+          this.stack.push({ r: nr, c: nc, dir: chosenNeighbor.dir.name });
+          this.stats.moves++;
+
+          // Move spider forward with squash-and-stretch
+          this.positionSpider(nr, nc, chosenNeighbor.dir.rotClass, true);
+
+          // Audio & Visual Toast
+          sound.playStep(this.stack.length);
+          this.setToast(`🌿 PUSH (${nr}, ${nc}) → Exploring open path!`, 'push');
+        } else {
+          // --- POP OPERATION (BACKTRACKING) ---
+          poppedItem = this.stack.pop();
+          this.deadEnds[poppedItem.r][poppedItem.c] = true;
+          this.stats.pops++;
+
+          sound.playPop();
+          this.setToast(`🌸 POP (${poppedItem.r}, ${poppedItem.c}) — dead end! Backtracking!`, 'pop');
+
+          if (this.stack.length > 0) {
+            const parent = this.stack[this.stack.length - 1];
+            // Determine direction back to parent
+            const dr = parent.r - poppedItem.r;
+            const dc = parent.c - poppedItem.c;
+            let rotClass = 'face-down';
+            if (dc === 1) rotClass = 'face-right';
+            else if (dc === -1) rotClass = 'face-left';
+            else if (dr === 1) rotClass = 'face-down';
+            else if (dr === -1) rotClass = 'face-up';
+
+            this.positionSpider(parent.r, parent.c, rotClass, true);
+          }
+        }
+
+        // Update visual components
+        this.updateStatsUI();
+        this.renderCellStates();
+        this.renderStackPanel(poppedItem);
+        this.renderSilkPath();
+
+        // Check if now at exit after push
+        const newTop = this.stack[this.stack.length - 1];
+        if (newTop && newTop.r === EXIT_ROW && newTop.c === EXIT_COL) {
+          this.handleWin();
+          return false;
+        }
+
+        return true;
+      }
+
+      // --- AUTO SOLVE LOOP ---
+      toggleAutoSolve() {
+        if (this.isAutoSolving) {
+          this.stopAutoSolve();
+        } else {
+          this.startAutoSolve();
+        }
+      }
+
+      startAutoSolve() {
+        if (this.isWon) return;
+        this.isAutoSolving = true;
+        this.autoBtn.innerHTML = '<span>⏸</span> Pause';
+        this.autoBtn.className = 'btn btn-pause';
+        this.updateButtonStates();
+
+        const loop = () => {
+          if (!this.isAutoSolving) return;
+          const hasMore = this.step();
+          if (hasMore && this.isAutoSolving && !this.isWon) {
+            this.autoTimer = setTimeout(loop, this.speedMs);
+          } else {
+            this.stopAutoSolve();
+          }
+        };
+
+        this.autoTimer = setTimeout(loop, this.speedMs);
+      }
+
+      stopAutoSolve() {
+        this.isAutoSolving = false;
+        if (this.autoTimer) {
+          clearTimeout(this.autoTimer);
+          this.autoTimer = null;
+        }
+        this.autoBtn.innerHTML = '<span>⚡</span> Auto Solve';
+        this.autoBtn.className = 'btn btn-auto';
+        this.updateButtonStates();
+      }
+
+      // --- WIN STATE & CELEBRATION ---
+      handleWin() {
+        this.isWon = true;
+        this.stopAutoSolve();
+
+        sound.playWin();
+        confetti.burst();
+
+        this.setToast('🎉 Freedox reached Exit B! Spider is FREE!', 'win');
+
+        // Mark entire final winning path in mint green ✨
+        for (let item of this.stack) {
+          this.cellElements[item.r][item.c].classList.add('winning-path');
+        }
+
+        // Populate and open Win Modal
+        this.winPathLenEl.textContent = this.stack.length;
+        this.winTotalMovesEl.textContent = this.stats.moves;
+        this.winPopsEl.textContent = this.stats.pops;
+
+        setTimeout(() => {
+          this.winModal.classList.add('show');
+        }, 320);
+
+        this.updateButtonStates();
+      }
+
+      hideWinModal() {
+        this.winModal.classList.remove('show');
+      }
+
+      // --- VISUAL RENDERING HELPERS ---
+      positionSpider(r, c, rotClass, animateHop) {
+        // Move spider by percentage (10% per cell in a 10x10 grid)
+        this.spiderEl.style.top = `${r * 10}%`;
+        this.spiderEl.style.left = `${c * 10}%`;
+
+        // Apply facing direction class
+        this.spiderInner.className = 'spider-inner';
+        if (rotClass) {
+          this.spiderInner.classList.add(rotClass);
+        }
+
+        // Squash-and-stretch hop animation
+        if (animateHop) {
+          this.spiderInner.classList.add('squash');
+          setTimeout(() => {
+            this.spiderInner.classList.remove('squash');
+          }, 250);
+        }
+      }
+
+      renderCellStates() {
+        const top = this.stack[this.stack.length - 1];
+
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            const el = this.cellElements[r][c];
+
+            // Current top cell highlight
+            if (top && top.r === r && top.c === c) {
+              el.classList.add('current-cell');
+            } else {
+              el.classList.remove('current-cell');
+            }
+
+            // Visited
+            if (this.visited[r][c]) {
+              el.classList.add('visited');
+            } else {
+              el.classList.remove('visited');
+            }
+
+            // Dead End (Popped)
+            if (this.deadEnds[r][c]) {
+              el.classList.add('dead-end');
+            } else {
+              el.classList.remove('dead-end');
+            }
+          }
+        }
+      }
+
+      renderSilkPath() {
+        if (!this.stack || this.stack.length < 2) {
+          this.silkPathEl.setAttribute('points', '');
+          return;
+        }
+
+        // SVG viewBox is 0 0 1000 1000:
+        // Cell (r, c) center is mathematically at x = c * 100 + 50, y = r * 100 + 50
+        const points = this.stack.map(item => `${item.c * 100 + 50},${item.r * 100 + 50}`);
+        this.silkPathEl.setAttribute('points', points.join(' '));
+      }
+
+      renderStackPanel(poppedItem = null) {
+        const list = this.stackListEl;
+        list.innerHTML = '';
+
+        // If an item was just popped, show it with a fly-out animation
+        if (poppedItem) {
+          const poppedCard = document.createElement('div');
+          poppedCard.className = 'stack-item pop-exit';
+          poppedCard.innerHTML = `
+            <div class="item-coord-badge">
+              <div class="cell-dot" style="background: #ff758f;"></div>
+              <span>(${poppedItem.r}, ${poppedItem.c})</span>
+              <span class="item-pop-pill">POPPED 💤</span>
+            </div>
+            <div class="item-index">#${this.stack.length + 1}</div>
+          `;
+          list.appendChild(poppedCard);
+
+          // Auto-remove after fly-out completes
+          setTimeout(() => {
+            if (poppedCard.parentNode === list) {
+              poppedCard.remove();
+            }
+          }, 340);
+        }
+
+        if (this.stack.length === 0 && !poppedItem) {
+          list.innerHTML = `
+            <div class="stack-empty-state">
+              <span class="icon">🕸️</span>
+              <span>Stack is empty.</span>
+            </div>
+          `;
+          return;
+        }
+
+        // Display with newest (TOP) at the top of the container
+        for (let i = this.stack.length - 1; i >= 0; i--) {
+          const item = this.stack[i];
+          const isTop = (i === this.stack.length - 1);
+
+          const card = document.createElement('div');
+          card.className = `stack-item ${isTop ? 'is-top push-enter' : ''}`;
+          card.setAttribute('role', 'listitem');
+
+          card.innerHTML = `
+            <div class="item-coord-badge">
+              <div class="cell-dot"></div>
+              <span>(${item.r}, ${item.c})</span>
+              ${isTop ? '<span class="item-top-pill">TOP ✨</span>' : ''}
+            </div>
+            <div class="item-index">#${i + 1}</div>
+          `;
+
+          list.appendChild(card);
+        }
+      }
+
+      setToast(message, type) {
+        this.toastEl.className = `action-toast ${type}`;
+        this.toastEl.innerHTML = message;
+      }
+
+      updateStatsUI() {
+        this.statMovesEl.textContent = this.stats.moves;
+        this.statPopsEl.textContent = this.stats.pops;
+        this.statDepthEl.textContent = this.stack.length;
+        this.stackDepthBadge.textContent = this.stack.length;
+      }
+
+      updateButtonStates() {
+        this.stepBtn.disabled = this.isAutoSolving || this.isWon;
+        this.resetBtn.disabled = this.isAutoSolving;
+        this.newMazeBtn.disabled = this.isAutoSolving;
+      }
+    }
+
+    // Launch Game once DOM is loaded
+    document.addEventListener('DOMContentLoaded', () => {
+      window.freedoxGame = new FreedoxGame();
+    });
+  </script>
+</body>
+</html>
